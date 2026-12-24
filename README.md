@@ -161,17 +161,6 @@ docs/            API reference, Postman collection and screenshots
 
 The repository retains earlier UI screenshots made with fictional demo records: [dashboard](docs/screenshots/dashboard.png), [sales pipeline](docs/screenshots/pipeline.png), [lead form](docs/screenshots/lead-create-drawer.png). The current interface includes the newer branded login, redesigned dashboard, light/dark mode and guided actions; run the demo to see the latest design.
 
-## Deployment notes
-
-The source is published on GitHub; this is **not a claim of a hosted live demo**. For HTTPS hosting, build the client, install production server dependencies, configure a replica-set MongoDB URI and strong secrets, and set `NODE_ENV=production`. Express serves the static client build and API from the same origin. Use unique credentials for any hosted demonstration; the temporary demo mode is local-only.
-
-### Scope and limitations
-
-- Single organization, no multi-tenant billing; one quotation/deal per lead.
-- Closed outcomes are terminal in v1; no public sign-up or email-based password reset.
-- Pipeline view loads the first 100 scoped leads; search and pagination are available in Leads.
-- AI note summarization is a planned optional enhancement, not an implemented feature.
-
 ## Author
 
 **CodeEmpireHub** · [GitHub profile](https://github.com/CodeEmpireHub)

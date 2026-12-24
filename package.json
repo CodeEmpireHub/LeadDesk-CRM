@@ -1,0 +1,15 @@
+{
+  "name": "leaddesk-crm",
+  "private": true,
+  "version": "1.0.0",
+  "description": "LeadDesk CRM workspace commands",
+  "scripts": {
+    "setup": "npm --prefix server ci && npm --prefix client ci",
+    "demo": "npm --prefix server run demo",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "lint": "npm --prefix server run lint && npm --prefix client run lint",
+    "test": "npm --prefix server test && npm --prefix client test",
+    "build": "npm --prefix client run build"
+  }
+}

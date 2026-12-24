@@ -1,0 +1,155 @@
+{
+  "info": {
+    "_postman_id": "leaddesk-crm-collection",
+    "name": "LeadDesk CRM API",
+    "description": "LeadDesk CRM REST API (base: /api/v1). Auth/login sets an HttpOnly cookie; then GET /auth/csrf once and send the returned token as X-CSRF-Token on POST/PATCH requests. Do not put JWTs in Postman auth headers - this API is cookie-based by design.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "adminEmail", "value": "admin@example.test" },
+    { "key": "managerEmail", "value": "manager1@example.test" },
+    { "key": "employeeEmail", "value": "employee1@example.test" },
+    { "key": "password", "value": "DemoManager123!" },
+    { "key": "csrfToken", "value": "" },
+    { "key": "leadId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] } }
+    },
+    {
+      "name": "Login (manager demo)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  pm.collectionVariables.set('csrfToken', pm.response.json().csrfToken || '');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{managerEmail}}\",\n  \"password\": \"{{password}}\"\n}" },
+        "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+      }
+    },
+    {
+      "name": "Me",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] } }
+    },
+    {
+      "name": "Get CSRF token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.collectionVariables.set('csrfToken', pm.response.json().data.csrfToken);"]
+          }
+        }
+      ],
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/auth/csrf", "host": ["{{baseUrl}}"], "path": ["auth", "csrf"] } }
+    },
+    {
+      "name": "List leads (scoped, paginated)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/leads?page=1&limit=20&status=QUALIFIED&priority=HIGH&sort=createdAt:desc",
+          "host": ["{{baseUrl}}"],
+          "path": ["leads"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "20" },
+            { "key": "status", "value": "QUALIFIED" },
+            { "key": "priority", "value": "HIGH" },
+            { "key": "sort", "value": "createdAt:desc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create lead",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) { pm.collectionVariables.set('leadId', pm.response.json().data.id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo Prospect\",\n  \"company\": \"Demo Prospect Ltd\",\n  \"email\": \"prospect@example.test\",\n  \"phone\": \"+91 90000 10001\",\n  \"source\": \"WEBSITE\",\n  \"priority\": \"MEDIUM\",\n  \"estimatedValuePaise\": 25000000\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/leads", "host": ["{{baseUrl}}"], "path": ["leads"] }
+      }
+    },
+    {
+      "name": "Move lead status (one step)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"CONTACTED\"\n}" },
+        "url": { "raw": "{{baseUrl}}/leads/{{leadId}}/status", "host": ["{{baseUrl}}"], "path": ["leads", "{{leadId}}", "status"] }
+      }
+    },
+    {
+      "name": "Dashboard summary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/dashboard/summary?from=2026-01-01&to=2026-12-31",
+          "host": ["{{baseUrl}}"],
+          "path": ["dashboard", "summary"],
+          "query": [
+            { "key": "from", "value": "2026-01-01" },
+            { "key": "to", "value": "2026-12-31" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Team report (Admin/Manager)",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/reports/team", "host": ["{{baseUrl}}"], "path": ["reports", "team"] } }
+    },
+    {
+      "name": "Export leads CSV (Admin/Manager)",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/reports/leads.csv?status=QUALIFIED", "host": ["{{baseUrl}}"], "path": ["reports", "leads.csv"] } }
+    },
+    {
+      "name": "Logout (revokes sessions)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] }
+      }
+    }
+  ]
+}
